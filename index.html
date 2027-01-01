@@ -6,7 +6,7 @@
 <title>HALCYON</title>
 <meta name="description" content="빛을 따라 색색의 통로를 끝없이 내려가는 한 손 게임. 생각 없이 오래 즐기세요.">
 <meta name="theme-color" content="#000000">
-<meta name="build" content="d9b99ab897151c10">
+<meta name="build" content="e8f5308a9d4e6984">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./app-icons/apple-touch-icon.png">
 <link rel="icon" href="./app-icons/icon-192.png">
@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;oversc
 canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;touch-action:none}
 .screen{position:fixed;inset:0;padding:calc(var(--t) + 20px) 22px calc(var(--b) + 20px);display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
 .screen button{pointer-events:auto}
-[data-screen=home] #home,[data-screen=play] #hud,[data-screen=pause] #paused,[data-screen=dead] #dead,[data-screen=eplay] #evHud,[data-screen=edead] #evHud,[data-screen=ehome] #ev,[data-screen=epause] #ev,[data-screen=eend] #ev{display:flex}
+[data-screen=home] #home,[data-screen=balls] #balls,[data-screen=play] #hud,[data-screen=pause] #paused,[data-screen=dead] #dead,[data-screen=eplay] #evHud,[data-screen=edead] #evHud,[data-screen=ehome] #ev,[data-screen=epause] #ev,[data-screen=eend] #ev{display:flex}
 h1,h2,p{margin:0}
 .num{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:.95}
 button{font:600 16px var(--txt);color:#fff;background:none;border:0;min-height:48px;padding:0 14px;cursor:pointer;touch-action:manipulation;border-radius:4px}
@@ -32,8 +32,10 @@ button:disabled{opacity:.5;cursor:default}
 #homeBest{font-size:18px;font-weight:600;margin-top:14px;min-height:24px;font-variant-numeric:tabular-nums}
 .tap{font-size:24px;font-weight:700;min-height:60px;margin-top:auto}
 .hint{font-size:16px;line-height:1.5;color:#fff;margin:0 0 4.5vh;word-break:keep-all}
-#evOpen{width:min(100%,380px);min-height:64px;background:var(--obs);border:0;border-radius:14px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-#evOpen i{width:28px;height:28px;border:3px solid #00e4f0;display:flex;align-items:center;justify-content:center}#evOpen i b{width:10px;height:10px;background:#ff2a8a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,380px)}.two button{min-height:64px;background:var(--obs);border-radius:14px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px}
+.two span{text-align:left;line-height:1.3}.two small{display:block;font-size:13px;font-weight:600;opacity:.8;font-variant-numeric:tabular-nums}
+.ball{display:block;background-size:cover;border-radius:50%}#ballIcon{width:34px;height:34px;flex:none}
+#evOpen i{flex:none;width:28px;height:28px;border:3px solid #00e4f0;display:flex;align-items:center;justify-content:center}#evOpen i b{width:10px;height:10px;background:#ff2a8a}
 .row{display:flex;justify-content:center;gap:6px;margin-top:8px}.row button{font-size:15px;color:#fff}
 .small{font-size:13px;line-height:1.45;color:#fff;opacity:.85;min-height:19px;word-break:keep-all}
 /* playing */
@@ -45,7 +47,13 @@ button:disabled{opacity:.5;cursor:default}
 #deadLabel{font-size:18px;font-weight:600}
 #dead .big{font-size:calc(var(--u)*27);margin:6px 0 10px}.num small{font-size:.42em;letter-spacing:0}
 #deadBest{font-size:18px;min-height:26px;font-variant-numeric:tabular-nums}
-#dead .tap{margin-top:7vh;margin-bottom:0}#dead [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#fff}
+#dead .tap{margin-top:5vh;margin-bottom:0}#dead [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#fff}
+#next{display:flex;align-items:center;gap:14px;margin-top:26px;text-align:left;font-size:15px;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums}#next>div{width:200px}#nextBall{width:56px;height:56px;flex:none}#nextBall.locked{filter:brightness(.25) saturate(.3);opacity:.7}
+#nextTrack{height:8px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden;margin:6px 0}#nextFill{height:100%;background:#fff;border-radius:4px;transform-origin:0 50%;transform:scaleX(0);transition:transform .6s .2s ease-out}
+/* balls */
+#balls h2{font-size:30px;font-weight:800;margin-top:5vh}#ballHave{font-size:16px;margin-top:8px;font-variant-numeric:tabular-nums}
+#ballGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;width:min(100%,360px);margin:auto}#ballGrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:14px;font-size:13px;font-variant-numeric:tabular-nums}#ballGrid i{display:block;width:min(58px,8vh);height:min(58px,8vh);border-radius:50%;background-size:cover}#ballGrid span{min-height:18px}
+#ballGrid button:disabled{opacity:1}#ballGrid button:disabled i{filter:brightness(.25) saturate(.3);opacity:.55}#ballGrid [aria-pressed=true]{background:var(--obs)}
 #paused{justify-content:center}
 #paused [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#fff}
 /* event */
@@ -57,7 +65,7 @@ button:disabled{opacity:.5;cursor:default}
 #evHud>div:first-child{display:flex;width:100%;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;text-shadow:0 0 8px #000}
 #evPause{width:48px;padding:0;display:flex;align-items:center;justify-content:center;gap:6px}#evPause i{width:5px;height:20px;background:#fff}
 #evTrack{position:absolute;left:22px;right:22px;bottom:calc(var(--b) + 14px);height:3px;background:rgba(255,255,255,.22)}#evBar{height:100%;background:#00e4f0;transform-origin:0 50%;transform:scaleX(0)}
-#toast{position:fixed;left:0;right:0;top:calc(var(--t) + 15vh);text-align:center;font-size:26px;font-weight:800;text-shadow:0 0 12px #000;opacity:0;transition:opacity .25s;pointer-events:none}#toast.on{opacity:1}#toast.low{top:30%;text-shadow:none}#toast.low{color:#ffd400}
+#toast{position:fixed;left:0;right:0;top:calc(var(--t) + 17vh);text-align:center;font-size:26px;font-weight:800;text-shadow:0 1px 10px var(--obs);opacity:0;transition:opacity .25s;pointer-events:none}#toast.on{opacity:1}#toast.low{top:30%;font-size:20px}
 #nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;background:#000;line-height:1.6}#nogl[hidden]{display:none}
 @media(max-height:520px){#home h1{margin-top:0}.hint{display:none}#ev h2{margin-top:0}.tap{min-height:48px}#dead .tap{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -68,11 +76,12 @@ button:disabled{opacity:.5;cursor:default}
 <main>
 <section class="screen" id="home"><h1>HALCYON</h1><p id="homeBest"></p>
 <button class="tap" data-tap data-act="tap" type="button">탭해서 낙하</button><p class="hint">손가락으로 끌어 빛을 따라가세요</p>
-<button id="evOpen" data-act="event" type="button"><span>이벤트: 네온 도시</span><i aria-hidden="true"><b></b></i></button>
+<div class="two"><button data-act="balls" type="button"><span>공 고르기<small id="ballCount"></small></span><i class="ball" id="ballIcon" aria-hidden="true"></i></button><button id="evOpen" data-act="event" type="button"><span>이벤트<small>네온 도시</small></span><i aria-hidden="true"><b></b></i></button></div>
 <div class="row"><button id="mute" data-act="mute" type="button">소리 켜짐</button><button id="install" data-act="install" type="button">홈 화면에 설치</button></div>
 <p class="small" id="offline" role="status"></p><p class="small" id="installHint" role="status"></p></section>
+<section class="screen" id="balls"><h2>공 고르기</h2><p id="ballHave"></p><div id="ballGrid"></div><button data-act="home" type="button">닫기</button></section>
 <section class="screen" id="hud" aria-label="현재 기록"><p class="num"><span id="dist">0</span><small> m</small></p><p>최고 <span id="best">0</span> m</p></section>
-<section class="screen" id="dead" aria-live="polite"><p id="deadLabel">이번 기록</p><p class="num big"><span id="deadDist">0</span><small> m</small></p><p id="deadBest"></p><button class="tap" data-tap data-act="tap" type="button">탭해서 다시</button><button data-act="home" type="button">메뉴</button></section>
+<section class="screen" id="dead" aria-live="polite"><p id="deadLabel">이번 기록</p><p class="num big"><span id="deadDist">0</span><small> m</small></p><p id="deadBest"></p><div id="next"><i class="ball" id="nextBall" aria-hidden="true"></i><div><p id="deadLights"></p><div id="nextTrack"><div id="nextFill"></div></div><p id="nextText"></p></div></div><button class="tap" data-tap data-act="tap" type="button">탭해서 다시</button><button data-act="home" type="button">메뉴</button></section>
 <section class="screen" id="paused"><button class="tap" style="margin:0" data-tap data-act="tap" type="button">탭해서 계속</button><button data-act="home" type="button">메뉴</button></section>
 <section class="screen" id="ev"><h2>네온 도시</h2><p id="evStatus" role="status"></p>
 <button id="evStart" data-act="evStart" type="button">낙하 시작</button><div class="row"><button id="evCp" data-act="evCp" type="button" aria-pressed="false">체크포인트 꺼짐</button><button data-act="home" type="button">메뉴</button></div></section>

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>HALCYON</title>
-<meta name="description" content="빛을 따라 색색의 통로를 끝없이 내려가는 한 손 게임. 생각 없이 오래 즐기세요.">
+<meta name="description" content="색색의 통로를 끝없이 떨어지며 장애물을 피하는 한 손 게임.">
 <meta name="theme-color" content="#000000">
-<meta name="build" content="e8f5308a9d4e6984">
+<meta name="build" content="02ecbf30e76fe119">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./app-icons/apple-touch-icon.png">
 <link rel="icon" href="./app-icons/icon-192.png">
@@ -75,7 +75,7 @@ button:disabled{opacity:.5;cursor:default}
 <canvas id="gl" aria-label="낙하하는 통로"></canvas>
 <main>
 <section class="screen" id="home"><h1>HALCYON</h1><p id="homeBest"></p>
-<button class="tap" data-tap data-act="tap" type="button">탭해서 낙하</button><p class="hint">손가락으로 끌어 빛을 따라가세요</p>
+<button class="tap" data-tap data-act="tap" type="button">탭해서 낙하</button><p class="hint">끌어서 피하세요. 아슬아슬할수록 점수가 커져요</p>
 <div class="two"><button data-act="balls" type="button"><span>공 고르기<small id="ballCount"></small></span><i class="ball" id="ballIcon" aria-hidden="true"></i></button><button id="evOpen" data-act="event" type="button"><span>이벤트<small>네온 도시</small></span><i aria-hidden="true"><b></b></i></button></div>
 <div class="row"><button id="mute" data-act="mute" type="button">소리 켜짐</button><button id="install" data-act="install" type="button">홈 화면에 설치</button></div>
 <p class="small" id="offline" role="status"></p><p class="small" id="installHint" role="status"></p></section>

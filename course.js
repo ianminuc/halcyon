@@ -9,14 +9,15 @@ const md=(a,b)=>((a%b)+b)%b,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* ================= ENDLESS ================= */
 const Endless=(()=>{
   const NX=7,NY=11,HX=NX/2,HY=NY/2,R=.28;                       // a shaft shaped like a phone held upright
-  const V0=9.5,V1=15.5,TV=130;                                  // fall speed: units per second, eases up towards V1 and stays gentle
+  const V0=17,V1=34,TV=90;                                      // fall speed: units per second. Quick from the first second, and still rising for minutes
   const BEAT=.48;                                               // everything arrives on the beat of the music (125 BPM)
   const speed=t=>V1-(V1-V0)*Math.exp(-Math.max(0,t)/TV);
   const zAt=t=>t<=0?V0*t:V1*t-(V1-V0)*TV*(1-Math.exp(-t/TV));
   const tAt=z=>{if(z<=0)return z/V0;let t=z/speed(z/20);for(let i=0;i<12;i++)t-=(zAt(t)-z)/speed(t);return t};
   /* the pace of one run: seconds between obstacles, seconds to read one, and how fast a relaxed hand moves */
-  const react=t=>.45+.3*Math.exp(-t/60),comfy=t=>3.6+1.6*(1-Math.exp(-t/120));
-  const HARD={speed:8,react:.4};                              // from ANY spot in the previous opening a quick drag still makes it
+  const react=t=>.3+.14*Math.exp(-t/30),comfy=t=>5.4+2.2*(1-Math.exp(-t/60));
+/* fairness: from ANY spot in the previous opening, a drag this fast, begun this long after passing it, still makes the next one */
+  const hard=t=>{const k=cl((t-30)/150,0,1);return{speed:9+3.5*k,react:.36-.09*k}};
   const off=(b,t)=>b.mv?b.mv.amp*Math.sin(b.mv.w*t+b.mv.ph):0;
   const rect=(b,t)=>{const o=off(b,t),x=b.mv&&b.mv.ax===0?o:0,y=b.mv&&b.mv.ax===1?o:0;return[Math.max(-HX,b.x0+x),Math.min(HX,b.x1+x),Math.max(-HY,b.y0+y),Math.min(HY,b.y1+y)]};
   const ang=(b,t)=>b.rot.ph+b.rot.w*t;
@@ -53,53 +54,47 @@ const Endless=(()=>{
     rotor:(q,f)=>[{rot:{w:(f.R()<.5?-1:1)*f.num(.45,.85),ph:f.R()*TAU},hl:9,hw:.75}],
   };
   /* what may appear, and when (seconds into the run, weight) */
-  const DECK=[['window',0,3],['half',0,3],['beam',0,2.4],['slot',16,2],['pillar',22,2],['twin',30,1.8],['cross',40,2],['shutter',50,2.6],['grille',65,1.5],['scatter',60,1.8],['drift',80,3],['rotor',100,1.8],['jaws',120,1.8]];
-  const smooth=x=>x*x*(3-2*x);
-  /* which half-beats carry a light: a few simple rhythms, so the line breathes */
-  const RHYTHM=[[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,0],[1,0,1,1,1,0,1,1],[1,1,1,0,1,1,1,0],[1,0,1,0,1,1,1,1]];
+  const DECK=[['window',0,2.6],['half',0,2.6],['beam',0,2.2],['slot',4,2],['pillar',6,2],['twin',9,1.6],['cross',12,2],['shutter',14,2.8],['scatter',17,1.8],['grille',20,1.7],['drift',25,3],['rotor',33,2.2],['jaws',41,2.2]];
 
   /* phase: where the beat falls, in seconds after the start of the run */
-  function create(seed,phase=0){const Rn=mul(seed),layers=[],ads=[],dots=[];let p=[3,5],prev=null,lastFam='',lastAd=-60,n=0,pair=0,sinceRest=0,knot={t:0,x:0,y:0},slot=0;
-    const boxesFor=(name,q,t)=>{const lvl=cl(t/260,0,1),f={R:Rn,lvl,int:(a,b)=>a+Math.floor(Rn()*(b-a+1)),num:(a,b)=>a+(b-a)*lvl+(Rn()-.5)*.2*Math.abs(b-a),hw:t<30?5:t<100?4:3,hh:t<30?6:t<100?5:4,
-        grid:v=>Array.from({length:NY},()=>Array(NX).fill(v)),hole:(o,w,h,at)=>{const a=cl(at[0]-Math.floor(Rn()*w),0,NX-w),b=cl(at[1]-Math.floor(Rn()*h),0,NY-h);for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)o[j][i]=1}};
+  function create(seed,phase=0){const Rn=mul(seed),layers=[],ads=[];let p=[3,5],prev=null,lastFam='',lastAd=-60,n=0,at=0,quick=0,sinceRest=0;
+    const boxesFor=(name,q,t)=>{const lvl=cl(t/110,0,1),f={R:Rn,lvl,int:(a,b)=>a+Math.floor(Rn()*(b-a+1)),num:(a,b)=>a+(b-a)*lvl+(Rn()-.5)*.2*Math.abs(b-a),hw:t<22?4:3,hh:t<22?5:t<70?4:3,
+        grid:v=>Array.from({length:NY},()=>Array(NX).fill(v)),hole:(o,w,h,c)=>{const a=cl(c[0]-Math.floor(Rn()*w),0,NX-w),b=cl(c[1]-Math.floor(Rn()*h),0,NY-h);for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)o[j][i]=1}};
       return FAM[name](q,f)};
-    /* the line of lights: a smooth curve from knot to knot, one light per half-beat. Following it is always a safe way down. */
-    function line(to,soft){const rh=RHYTHM[Math.floor(Rn()*RHYTHM.length)],H=BEAT/2,a=knot,T=to.t-a.t;
-      for(let k=Math.floor((a.t-phase)/H+1e-6)+1;phase+k*H<=to.t+1e-6;k++){const t=phase+k*H;if(t<1.2)continue;const atGate=Math.abs(t-to.t)<1e-3;if(!atGate&&!rh[md(k,8)])continue;
-        const s=smooth(cl((t-a.t-(soft?0:.12))/Math.max(.1,T-(soft?0:.3)),0,1));dots.push({t,z:zAt(t),x:a.x+(to.x-a.x)*s,y:a.y+(to.y-a.y)*s,k:slot++})}
-      knot=to}
     function next(){
       const t0=prev?prev.t:0,tExit=prev?prev.te:0;let beats,rt=react(t0);
-      /* after a minute and a half: now and then two obstacles close together, the second always a small correction */
-      const second=pair>0;let rest=false;
-      if(!prev){beats=Math.ceil((2.9-phase)/(BEAT*2))*2}
-      else if(second){pair=0;beats=2;rt=Math.min(rt,.36)}
-      else if(sinceRest>(t0<60?6:9)){rest=true;sinceRest=0;beats=10}        // a stretch with nothing in the way: only the lights
-      else{beats=t0<35?4:t0<110?(Rn()<.5?4:3):(Rn()<.25?4:3);if(t0>90&&Rn()<.16)pair=1}
-      for(let tries=0;tries<400;tries++){
+      /* waves: a dozen obstacles that come closer and closer together, then one short breath.
+         "quick" ones follow after a beat and a half, off the beat, and the one after them lands back on it. */
+      const offBeat=at%1!==0,second=quick>0||offBeat;let rest=false;
+      if(!prev){beats=Math.ceil((1.75-phase)/BEAT)}
+      else if(second){if(quick)quick--;beats=1.5;rt=Math.min(rt,.26)}
+      else if(sinceRest>=(t0<30?9:13)){rest=true;sinceRest=0;beats=t0<30?4:5}
+      else{beats=Rn()<(t0<8?.5:t0<25?.33:t0<60?.2:.1)?3:2;if(t0>12&&Rn()<.12+.3*cl((t0-12)/110,0,1)){quick=t0>50&&Rn()<.4?3:1}}
+      const move=n>0&&Rn()<.6+.32*cl(t0/50,0,1),[ox,oy]=cell(p[0],p[1]);      // most obstacles stand where the last opening was: staying put is rarely an answer
+      let fam='';for(let tries=0;tries<400;tries++){
         if(tries&&tries%60===0)beats++;                          // no fair fit: give more time rather than an unfair gap
-        const t=prev?t0+beats*BEAT:phase+beats*BEAT,z0=zAt(t),h=.7,te=tAt(z0+h),d=rest?7:comfy(t0)*Math.max(.2,t-tExit-rt);
+        const t=phase+(at+beats)*BEAT,z0=zAt(t),h=.7,te=tAt(z0+h),d=rest?6:comfy(t0)*Math.max(.14,t-tExit-rt);
         const reach=[],far=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const e=Math.hypot(i-p[0],j-p[1]);if(e<=d){reach.push([i,j]);if(e>=Math.min(d*.5,2.6))far.push([i,j])}}
         const pool=far.length&&!second&&Rn()<.75?far:reach,q=pool.length?pool[Math.floor(Rn()*pool.length)]:p;
-        let fam;if(tries>360)fam='half';else if(second)fam=['half','slot','pillar','beam'][Math.floor(Rn()*4)];
+        if(tries>360)fam='half';else if(tries%12);else if(second)   /* stay with one kind for a while, or the easy ones to fit would always win */
+          fam=['half','slot','pillar','beam'][Math.floor(Rn()*4)];
         else{const D=DECK.filter(e=>t0>=e[1]&&e[0]!==lastFam);let s=D.reduce((a,e)=>a+e[2],0)*Rn();fam=D[D.length-1][0];for(const e of D){s-=e[2];if(s<0){fam=e[0];break}}}
         const boxes=boxesFor(fam,q,t0);if(!boxes.length)continue;
         const L={fam,boxes,t,te,z0,z1:z0+h,moves:boxes.some(b=>b.mv||b.rot),n},[qx,qy]=cell(q[0],q[1]);
         if(!openAt(L,qx,qy,R+.3))continue;                       // the planned way through is really open
-        if(n>2){let blocked=0;for(const[x,y]of CELLS)if(clear(L,t,x,y)<R)blocked++;if(blocked<CELLS.length*.2)continue}   // and the obstacle is worth dodging
+        if(move&&tries<220&&clear(L,t,ox,oy)>=R)continue;
+        if(n>2){let blocked=0;for(const[x,y]of CELLS)if(clear(L,t,x,y)<R)blocked++;if(blocked<CELLS.length*(fam==='rotor'?.17:.22+.18*cl(t0/90,0,1)))continue}   // and the obstacle is worth dodging
         /* every spot someone could have survived in, squeezes included, must still be in time for this one */
-        const way=CELLS.filter(c=>openAt(L,c[0],c[1],R+.06)),dm=HARD.speed*(t-tExit-HARD.react)-.3,d2=dm*dm,from=prev?prev.from:[[0,0]];let ok=way.length>0&&dm>0;
+        const way=CELLS.filter(c=>openAt(L,c[0],c[1],R+.06)),hd=hard(t0),dm=hd.speed*(t-tExit-hd.react)-.3,d2=dm*dm,from=prev?prev.from:[[0,0]];let ok=way.length>0&&dm>0;
         for(let a=0;ok&&a<from.length;a++){let hit=false;for(let b=0;b<way.length;b++){const u=from[a][0]-way[b][0],v=from[a][1]-way[b][1];if(u*u+v*v<=d2){hit=true;break}}ok=hit}
         if(!ok)continue;
         L.q=q;L.from=CELLS.filter(c=>clear(L,t,c[0],c[1])>=R-.27);
         /* one ring of four advertising slots, one on each wall, in the free stretch between two obstacles */
-        const za=prev?prev.z1:0,room=z0-za;if(room>24&&za-lastAd>150){const c=za+room*.55;ads.push({z0:c-5.5,z1:c+5.5});lastAd=c}
-        if(rest){const A=knot,sg=Rn()<.5?-1:1;for(let k=1;k<=4;k++){const u=k/5,x=cl(A.x+(qx-A.x)*u+sg*Math.sin(u*TAU)*1.9,-2.9,2.9),y=cl(A.y+(qy-A.y)*u+Math.sin(u*Math.PI)*(k%2?1.1:-1.1),-4.6,4.6);line({t:t0+(t-t0)*u,x,y},true)}}
-        line({t,x:qx,y:qy});
-        layers.push(L);prev=L;p=q;lastFam=fam;n++;sinceRest++;return L}
+        const za=prev?prev.z1:0,room=z0-za;if(room>26&&za-lastAd>150){const c=za+room*.55;ads.push({z0:c-5.5,z1:c+5.5});lastAd=c}
+        layers.push(L);prev=L;p=q;lastFam=fam;at+=beats;n++;sinceRest++;return L}
       throw new Error('no fair layer')}
-    return{layers,ads,dots,phase,get last(){return prev},extend(z){while(!prev||prev.z0<z)next()},trim(z){while(layers.length&&layers[0].z1<z)layers.shift();while(ads.length&&ads[0].z1<z)ads.shift();while(dots.length&&dots[0].z<z)dots.shift()}}}
-  return{NX,NY,HX,HY,R,V0,V1,BEAT,speed,zAt,tAt,rect,ang,dist,clear,cell,create,HARD,react,comfy,DECK};
+    return{layers,ads,phase,get last(){return prev},extend(z){while(!prev||prev.z0<z)next()},trim(z){while(layers.length&&layers[0].z1<z)layers.shift();while(ads.length&&ads[0].z1<z)ads.shift()}}}
+  return{NX,NY,HX,HY,R,V0,V1,BEAT,speed,zAt,tAt,rect,ang,dist,clear,cell,create,hard,react,comfy,DECK};
 })();
 
 /* ================= EVENT: NEON CITY ================= (same seeds, chapters and course as before) */

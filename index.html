@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>HALCYON</title>
-<meta name="description" content="흑백 통로를 끝없이 낙하하는 한 손 게임. 드래그해서 피하고, 탭 한 번으로 바로 다시.">
+<meta name="description" content="빛을 따라 색색의 통로를 끝없이 내려가는 한 손 게임. 생각 없이 오래 즐기세요.">
 <meta name="theme-color" content="#000000">
-<meta name="build" content="6191065b09b4f3b2">
+<meta name="build" content="d9b99ab897151c10">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./app-icons/apple-touch-icon.png">
 <link rel="icon" href="./app-icons/icon-192.png">
@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--num:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,"Helvetica Neue",sans-serif;--txt:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;--u:min(1vw,.62vh)}
+:root{--near:#c9445e;--obs:#54205a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--num:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,"Helvetica Neue",sans-serif;--txt:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;--u:min(1vw,.62vh)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:var(--txt)}
 canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;touch-action:none}
@@ -24,29 +24,30 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:blo
 h1,h2,p{margin:0}
 .num{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:.95}
 button{font:600 16px var(--txt);color:#fff;background:none;border:0;min-height:48px;padding:0 14px;cursor:pointer;touch-action:manipulation;border-radius:4px}
+#evOpen,#evStart{border-radius:14px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 /* home */
 #home h1{font-family:var(--num);font-weight:800;font-size:calc(var(--u)*23);letter-spacing:-.02em;line-height:.9;margin-top:9vh}
 #homeBest{font-size:18px;font-weight:600;margin-top:14px;min-height:24px;font-variant-numeric:tabular-nums}
 .tap{font-size:24px;font-weight:700;min-height:60px;margin-top:auto}
-.hint{font-size:16px;line-height:1.5;color:#dcdcdc;margin:0 0 4.5vh;word-break:keep-all}
-#evOpen{width:min(100%,380px);min-height:64px;background:#000;border:1px solid #6b6b6b;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.hint{font-size:16px;line-height:1.5;color:#fff;margin:0 0 4.5vh;word-break:keep-all}
+#evOpen{width:min(100%,380px);min-height:64px;background:var(--obs);border:0;border-radius:14px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
 #evOpen i{width:28px;height:28px;border:3px solid #00e4f0;display:flex;align-items:center;justify-content:center}#evOpen i b{width:10px;height:10px;background:#ff2a8a}
-.row{display:flex;justify-content:center;gap:6px;margin-top:8px}.row button{font-size:15px;color:#e8e8e8}
-.small{font-size:13px;line-height:1.45;color:#c4c4c4;min-height:19px;word-break:keep-all}
+.row{display:flex;justify-content:center;gap:6px;margin-top:8px}.row button{font-size:15px;color:#fff}
+.small{font-size:13px;line-height:1.45;color:#fff;opacity:.85;min-height:19px;word-break:keep-all}
 /* playing */
 #hud{justify-content:flex-start;padding-top:calc(var(--t) + 14px)}
-#hud .num{font-size:calc(var(--u)*17);text-shadow:0 0 14px rgba(0,0,0,.55)}
-#hud p+p{font-size:17px;font-weight:600;margin-top:4px;text-shadow:0 0 8px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+#hud .num{font-size:calc(var(--u)*17);text-shadow:0 1px 10px color-mix(in srgb,var(--obs) 45%,transparent)}
+#hud p+p{font-size:17px;font-weight:600;margin-top:4px;text-shadow:0 1px 6px color-mix(in srgb,var(--obs) 60%,transparent);font-variant-numeric:tabular-nums}
 /* result */
 #dead{justify-content:center}
 #deadLabel{font-size:18px;font-weight:600}
 #dead .big{font-size:calc(var(--u)*27);margin:6px 0 10px}.num small{font-size:.42em;letter-spacing:0}
-#deadBest{font-size:18px;min-height:26px;font-variant-numeric:tabular-nums;color:#dcdcdc}
-#dead .tap{margin-top:7vh;margin-bottom:0}#dead [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#dcdcdc}
+#deadBest{font-size:18px;min-height:26px;font-variant-numeric:tabular-nums}
+#dead .tap{margin-top:7vh;margin-bottom:0}#dead [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#fff}
 #paused{justify-content:center}
-#paused [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#dcdcdc}
+#paused [data-act=home]{position:absolute;bottom:calc(var(--b) + 18px);min-width:96px;color:#fff}
 /* event */
 #ev h2{font-size:34px;font-weight:800;margin-top:12vh;letter-spacing:-.02em}
 #evStatus{font-size:16px;line-height:1.55;margin-top:12px;max-width:20em;word-break:keep-all;color:#e6e9f2;text-wrap:balance}
@@ -66,7 +67,7 @@ button:disabled{opacity:.5;cursor:default}
 <canvas id="gl" aria-label="낙하하는 통로"></canvas>
 <main>
 <section class="screen" id="home"><h1>HALCYON</h1><p id="homeBest"></p>
-<button class="tap" data-tap data-act="tap" type="button">탭해서 낙하</button><p class="hint">손가락으로 끌어 빈 곳을 지나가세요</p>
+<button class="tap" data-tap data-act="tap" type="button">탭해서 낙하</button><p class="hint">손가락으로 끌어 빛을 따라가세요</p>
 <button id="evOpen" data-act="event" type="button"><span>이벤트: 네온 도시</span><i aria-hidden="true"><b></b></i></button>
 <div class="row"><button id="mute" data-act="mute" type="button">소리 켜짐</button><button id="install" data-act="install" type="button">홈 화면에 설치</button></div>
 <p class="small" id="offline" role="status"></p><p class="small" id="installHint" role="status"></p></section>

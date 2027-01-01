@@ -26,7 +26,7 @@
         worker.postMessage({ type: 'PREPARE_OFFLINE' }, [channel.port2]);
       });
       state.phase = 'ready'; state.ready = true; emit();
-    } catch (error) { state.phase = 'error'; state.ready = false; state.error = error.message || '저장하지 못했어요'; emit(); }
+    } catch (error) { state.phase = 'error'; state.ready = false; console.warn('offline', error); state.error = /[가-힣]/.test(error.message) ? error.message : '저장하지 못했어요. 눌러서 다시 시도'; emit(); }
   }
   async function install() {
     if (promptEvent) {
